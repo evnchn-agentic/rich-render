@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE — verdict</title>
+<style>
+/* ── load-bearing: body=viewport, all content in #scroller (see SKILL.md "Remote d-pad") ── */
+html,body{height:100%;margin:0;overflow:hidden}
+#scroller{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:28px 18px 92px}
+
+/* ── canonical dark palette (GitHub-dark family) ── */
+body{background:#0d1117;color:#e6edf3;font:14.5px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+h1{font-size:1.4em;margin:.1em 0;color:#f0f6fc}
+h2{font-size:1.06em;margin:1.4em 0 .4em;color:#79c0ff;border-bottom:1px solid #21262d;padding-bottom:.3em}
+.sub{color:#8b949e;margin:.2em 0 1em}
+.small{color:#8b949e;font-size:.84em}
+.big{font-size:1.3em;font-weight:700}
+
+/* stat strip */
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:1em 0}
+.stat{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:8px 14px;min-width:90px}
+.stat .n{font-size:1.5em;font-weight:700;color:#f0f6fc}.stat .k{color:#8b949e;font-size:.8em}
+
+/* tables */
+table{border-collapse:collapse;margin:.6em 0;width:100%;font-size:.85em}
+th,td{border:1px solid #30363d;padding:5px 8px;text-align:left;white-space:nowrap}
+th{background:#161b22;color:#79c0ff}
+td.g{color:#7ee787;font-weight:700}td.r{color:#f85149;font-weight:700}td.y{color:#e3b341;font-weight:700}td.s{color:#adbac7}
+
+/* cards + verdict accents (border-left) */
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 16px;margin:.7em 0}
+.win{border-left:4px solid #56d364}.fail{border-left:4px solid #f85149}.hard{border-left:4px solid #e3b341}.info{border-left:4px solid #79c0ff}
+
+code{background:#21262d;border-radius:4px;padding:1px 5px;font-size:.9em}
+ul{margin:.3em 0;padding-left:1.2em}li{margin:.25em 0}
+b.gg{color:#7ee787}b.rr{color:#f85149}b.yy{color:#e3b341}
+a{color:#79c0ff}
+</style>
+</head>
+<body><div id="scroller">
+
+<!-- ════════════ CONTENT — replace everything between the markers ════════════ -->
+
+<h1>TITLE 🛡️</h1>
+<p class="sub">YYYY-MM-DD · one-line context · <code>~/path/to/work</code></p>
+
+<!-- lead the verdict (don't bury it) -->
+<div class="card win">
+<span class="big">The single-sentence bottom line goes here, up top.</span>
+</div>
+
+<div class="stats">
+<div class="stat"><div class="n">N</div><div class="k">items</div></div>
+<div class="stat"><div class="n">X</div><div class="k">blockers</div></div>
+</div>
+
+<h2>① Section heading</h2>
+<div class="card fail">
+<ul>
+<li><b class="rr">Key finding</b> — supporting detail with <code>inline code</code>.</li>
+</ul>
+</div>
+
+<h2>② Comparison</h2>
+<table>
+<tr><th>signal</th><th>A</th><th>B</th><th>verdict</th></tr>
+<tr><td class="s">metric</td><td class="g">good</td><td class="r">bad</td><td class="g">0.93</td></tr>
+</table>
+<p class="small">Footnote / caveat.</p>
+
+<div class="card win">
+<b>Verdict:</b> restate the conclusion with the evidence that earned it.
+</div>
+
+<!-- ════════════ END CONTENT ════════════ -->
+
+</div><!-- /#scroller -->
+
+<!-- ════════════ MANDATORY remote-scroll d-pad — DO NOT REMOVE (SKILL.md) ════════════ -->
+<div id="scrollnav">
+<button class="u" onclick="scn(0,-1)" title="up">▲</button>
+<button class="l" onclick="scn(-1,0)" title="left">◀</button>
+<button class="r" onclick="scn(1,0)" title="right">▶</button>
+<button class="d" onclick="scn(0,1)" title="down">▼</button>
+</div>
+<style>
+#scrollnav{position:fixed;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:5px;z-index:99999}
+#scrollnav .u{grid-area:1/2}#scrollnav .l{grid-area:2/1}#scrollnav .r{grid-area:2/3}#scrollnav .d{grid-area:3/2}
+#scrollnav button{width:46px;height:46px;border-radius:50%;border:1px solid #2f3b4d;background:rgba(28,35,48,.94);
+color:#e6edf3;font:18px/1 system-ui;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
+#scrollnav button:active{background:#2f3b4d}
+@media(min-width:900px){#scrollnav{opacity:.55}#scrollnav:hover{opacity:1}}
+</style>
+<script>
+function scn(dx,dy){var s=document.getElementById('scroller')||document.scrollingElement||document.documentElement||document.body;
+var ax=(s.clientWidth||320)*0.8*dx, ay=(s.clientHeight||600)*0.82*dy;
+try{s.scrollBy({left:ax,top:ay,behavior:'smooth'});}catch(e){s.scrollLeft+=ax;s.scrollTop+=ay;}}
+</script>
+</body>
+</html>
