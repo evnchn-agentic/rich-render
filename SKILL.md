@@ -26,16 +26,16 @@ Also when the operator explicitly says *rich render / dashboard / defer this out
 ## The recipe (don't deviate from the load-bearing parts)
 
 1. **Copy `template.html`** (in this skill dir) as the scaffold. It already contains the canonical palette, card/table/stat components, and the mandatory d-pad.
-2. **Replace the content** between the `CONTENT` markers, **and** the `<title>` text in `<head>` (it's the one head element you fill). Keep the `<head>` **CSS**, the `#scroller` wrapper, and the d-pad block intact. Add/remove `<h2>` sections, `.stat` tiles, and table rows freely — the template ships a minimal 2-stat / 2-section example, not a fixed shape; size it to the content.
+2. **Replace the content** between the `CONTENT` markers, **and** the `<title>` text in `<head>` (it's the one head element you fill). Keep the `<head>` **CSS**, the `#scroller` wrapper, and the d-pad block intact. Add/remove `<h2>` sections, `.stat` tiles, and table rows freely — the template ships a minimal 2-stat / 2-section example, not a fixed shape; size it to the content. Use a `<details>` block to tuck a plain-language on-ramp, an evidence/diligence trail, or "for agents / the curious" depth out of the main flow (keeps it scannable for a skimmer, complete for a digger).
 3. **Lead with the verdict.** Put the one-sentence bottom line in a `.card` at the top, before the supporting sections. Don't bury it.
-4. **Save to `~/rich-renders/<topic>-<date>.html`** (the directory exists on the Mac). Convention: lowercase-hyphenated slug, then trailing ISO date — `gh-notif-triage-2026-06-22.html`. The shield emoji in the template `<h1>` is a placeholder — swap it for a topic-fitting one or drop it.
+4. **Save to `~/rich-renders/<topic>-<date>.html`** (create the directory if it doesn't exist — it's the standing home for these). Convention: lowercase-hyphenated slug, then trailing ISO date — `gh-notif-triage-2026-06-22.html`. The shield emoji in the template `<h1>` is a placeholder — swap it for a topic-fitting one or drop it.
 5. **Verify, then deliver** (see below). Inline chat reply stays a 1–3 line markdown summary + "rendered: <path>".
 
 ## Load-bearing rules (these break silently on remote if skipped)
 
 - **The d-pad is MANDATORY.** Claude Code remote / Remote Control renders inside a nested viewport: touch-drag scroll is eaten by the outer view, and a wide body makes `position:fixed` mis-resolve off-screen. The fix — already in the template — is: all content inside `#scroller` (`body{overflow:hidden}`), d-pad scrolls `#scroller` programmatically in both axes. **Do not remove `#scroller` or the d-pad**, even for short renders — you don't know the operator's viewport.
 - **No external dependencies.** No CDN CSS/JS, no web fonts, no `<img src=http…>`. Self-contained means it renders offline, forever. Inline any small SVG; base64 small images only if essential.
-- **Dark theme.** Palette is `--bg #0d1117`, text `#e6edf3`, headings `#79c0ff`, verdict green/red/amber `#7ee787`/`#f85149`/`#e3b341`. Match button colors to the theme if you change it.
+- **Dark theme, fixed palette.** bg `#0d1117` · card/surface `#161b22` · borders `#30363d`/`#21262d` · body text `#e6edf3` · muted `#8b949e` · headings & links `#79c0ff` · title `#f0f6fc` · verdict green `#7ee787` (accent `#56d364`) / red `#f85149` / amber `#e3b341` / slate `#adbac7`. These literal values are the invariant; hoisting them into `:root` vars is a common, equally-fine variant — the colors stay constant either way. No light theme.
 
 ### Component → meaning map (the template's class vocabulary)
 
@@ -48,6 +48,7 @@ Also when the operator explicitly says *rich render / dashboard / defer this out
 | `td.g` `td.r` `td.y` `td.s` | table cell green / red / amber / slate-neutral |
 | `b.gg` `b.rr` `b.yy` | inline emphasis green / red / amber |
 | `.stat` (`.n` number, `.k` label) | hero stat tile in the `.stats` strip |
+| `<details>` / `<summary>` | progressive disclosure — plain-language on-ramp, evidence/diligence trail, or "N hidden / for agents" deep-dive; keeps the main flow scannable |
 
 ## Verify before declaring done (seeing-is-believing)
 
@@ -60,7 +61,7 @@ for t in 'id="scroller"' 'id="scrollnav"' 'function scn'; do
 grep -Eqi 'src="https?:|href="https?://[^"]*\.css|cdn|googleapis' "$F" \
   && echo "WARN: possible external dependency" || echo "ok: self-contained"
 ```
-For anything you're unsure of, render at **~390px width** (Playwright/headless Chrome), call `scn(1,0)` / `scn(0,1)`, and confirm `scrollLeft`/`scrollTop` advanced (smooth scroll is async — wait ~500ms) and the d-pad buttons are on-screen. See `rich-render-scroll-buttons.md` in memory for the Playwright recipe.
+For anything you're unsure of, render at **~390px width** (Playwright/headless Chrome), call `scn(1,0)` / `scn(0,1)`, and confirm `scrollLeft`/`scrollTop` advanced (smooth scroll is async — wait ~500ms) and the d-pad buttons are on-screen.
 
 ## Delivery
 
@@ -78,8 +79,6 @@ For anything you're unsure of, render at **~390px width** (Playwright/headless C
 | Light theme / random colors | Use the canonical dark palette |
 | Saved to cwd or `/tmp` | Always `~/rich-renders/<topic>-<date>.html` |
 
-## Related memory (source of truth, more detail)
+## Origin
 
-- `feedback_rich_html_triage_validated.md` — trigger + format validation
-- `rich-render-scroll-buttons.md` — full d-pad doctrine + Playwright verify recipe
-- `gist-htmlpreview-rich-render-delivery.md` — publishing pipeline + gotchas
+This is a **captured living standard**, not a format invented up front. It was distilled from a large corpus of real rich-renders produced across day-to-day Claude Code use — the format earned its place by repetition. This file just writes the grammar down so an agent can reproduce it in a few hundred tokens instead of re-deriving it from a pile of samples.

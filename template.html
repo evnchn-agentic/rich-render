@@ -9,8 +9,9 @@
 html,body{height:100%;margin:0;overflow:hidden}
 #scroller{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:28px 18px 92px}
 
-/* ── canonical dark palette (GitHub-dark family) ── */
-body{background:#0d1117;color:#e6edf3;font:14.5px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+/* ── canonical dark palette (GitHub-dark family). Values are the invariant; some renders
+      hoist them into :root vars (common) — either is fine, the COLORS are what stay constant. ── */
+body{background:#0d1117;color:#e6edf3;font:14.5px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
 h1{font-size:1.4em;margin:.1em 0;color:#f0f6fc}
 h2{font-size:1.06em;margin:1.4em 0 .4em;color:#79c0ff;border-bottom:1px solid #21262d;padding-bottom:.3em}
 .sub{color:#8b949e;margin:.2em 0 1em}
@@ -24,7 +25,7 @@ h2{font-size:1.06em;margin:1.4em 0 .4em;color:#79c0ff;border-bottom:1px solid #2
 
 /* tables */
 table{border-collapse:collapse;margin:.6em 0;width:100%;font-size:.85em}
-th,td{border:1px solid #30363d;padding:5px 8px;text-align:left;white-space:nowrap}
+th,td{border:1px solid #30363d;padding:5px 8px;text-align:left;vertical-align:top}
 th{background:#161b22;color:#79c0ff}
 td.g{color:#7ee787;font-weight:700}td.r{color:#f85149;font-weight:700}td.y{color:#e3b341;font-weight:700}td.s{color:#adbac7}
 
@@ -33,9 +34,13 @@ td.g{color:#7ee787;font-weight:700}td.r{color:#f85149;font-weight:700}td.y{color
 .win{border-left:4px solid #56d364}.fail{border-left:4px solid #f85149}.hard{border-left:4px solid #e3b341}.info{border-left:4px solid #79c0ff}
 
 code{background:#21262d;border-radius:4px;padding:1px 5px;font-size:.9em}
-ul{margin:.3em 0;padding-left:1.2em}li{margin:.25em 0}
+ul{margin:.3em 0;padding-left:1.2em}li{margin:.3em 0}
 b.gg{color:#7ee787}b.rr{color:#f85149}b.yy{color:#e3b341}
 a{color:#79c0ff}
+
+/* progressive disclosure — tuck onboarding / evidence-trail / deep-dives out of the main flow */
+details{background:#11161d;border:1px solid #30363d;border-radius:8px;padding:8px 14px;margin:.7em 0}
+summary{cursor:pointer;color:#79c0ff;font-weight:600}details[open] summary{margin-bottom:.5em}
 </style>
 </head>
 <body><div id="scroller">
@@ -43,7 +48,15 @@ a{color:#79c0ff}
 <!-- ════════════ CONTENT — replace everything between the markers ════════════ -->
 
 <h1>TITLE 🛡️</h1>
-<p class="sub">YYYY-MM-DD · one-line context · <code>~/path/to/work</code></p>
+<p class="sub">YYYY-MM-DD · one-line context · <code>~/path/to/work</code> · every figure traces to <code>out/…</code></p>
+
+<!-- optional: plain-language on-ramp for a non-expert / shared reader (progressive disclosure) -->
+<details>
+<summary>▸ New to this? Start here (plain language)</summary>
+<ul>
+<li>One or two sentences of analogy/framing so a non-expert can enter, without bloating the main flow.</li>
+</ul>
+</details>
 
 <!-- lead the verdict (don't bury it) -->
 <div class="card win">
