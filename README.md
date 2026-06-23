@@ -25,13 +25,15 @@ remote-safe scroll affordance.
 - `template.html` — the canonical scaffold. Copy it, replace the content between the
   markers, keep the CSS and the scroll affordance. Renders offline, no dependencies.
 
-## The one non-obvious thing
+## The remote-scroll d-pad (beta)
 
-Claude Code's remote / Remote-Control surface renders inside a nested viewport that eats
-touch-drag scroll and can mis-resolve `position:fixed` against a wide document. The fixed
-**d-pad** (and the `#scroller` wrapper it drives) in the template is the fix — it keeps a
-render scrollable on mobile/remote where a plain page can become stuck. Keep it; it's
-harmless overhead when not needed.
+The template ships a fixed **d-pad** + `#scroller` wrapper. It works around a bug where
+Claude Code **remote control over Android** intercepted touch-drag scroll (and a wide body
+could push a `position:fixed` element off-screen), which could strand a render unscrollable.
+It's **beta / unverified** — the iOS remote app doesn't have the interception bug, so it
+can't currently be reproduced or tested here. It's invisible on desktop and harmless, so
+the template keeps it by default; drop it if you don't need it. **PRs that verify or refine
+it are welcome.**
 
 ## Install (Claude Code)
 

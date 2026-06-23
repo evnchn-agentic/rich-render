@@ -25,17 +25,20 @@ Also when the operator explicitly says *rich render / dashboard / defer this out
 
 ## The recipe (don't deviate from the load-bearing parts)
 
-1. **Copy `template.html`** (in this skill dir) as the scaffold. It already contains the canonical palette, card/table/stat components, and the mandatory d-pad.
-2. **Replace the content** between the `CONTENT` markers, **and** the `<title>` text in `<head>` (it's the one head element you fill). Keep the `<head>` **CSS**, the `#scroller` wrapper, and the d-pad block intact. Add/remove `<h2>` sections, `.stat` tiles, and table rows freely — the template ships a minimal 2-stat / 2-section example, not a fixed shape; size it to the content. Use a `<details>` block to tuck a plain-language on-ramp, an evidence/diligence trail, or "for agents / the curious" depth out of the main flow (keeps it scannable for a skimmer, complete for a digger).
+1. **Copy `template.html`** (in this skill dir) as the scaffold. It already contains the canonical palette, card/table/stat components, and the (beta) remote-scroll d-pad.
+2. **Replace the content** between the `CONTENT` markers, **and** the `<title>` text in `<head>` (it's the one head element you fill). Keep the `<head>` **CSS** intact (the `#scroller` wrapper + d-pad are a beta affordance — see below; keep by default, fine to drop). Add/remove `<h2>` sections, `.stat` tiles, and table rows freely — the template ships a minimal 2-stat / 2-section example, not a fixed shape; size it to the content. Use a `<details>` block to tuck a plain-language on-ramp, an evidence/diligence trail, or "for agents / the curious" depth out of the main flow (keeps it scannable for a skimmer, complete for a digger).
 3. **Lead with the verdict.** Put the one-sentence bottom line in a `.card` at the top, before the supporting sections. Don't bury it.
 4. **Save to `~/rich-renders/<topic>-<date>.html`** (create the directory if it doesn't exist — it's the standing home for these). Convention: lowercase-hyphenated slug, then trailing ISO date — `gh-notif-triage-2026-06-22.html`. The shield emoji in the template `<h1>` is a placeholder — swap it for a topic-fitting one or drop it.
 5. **Verify, then deliver** (see below). Inline chat reply stays a 1–3 line markdown summary + "rendered: <path>".
 
-## Load-bearing rules (these break silently on remote if skipped)
+## Load-bearing rules
 
-- **The d-pad is MANDATORY.** Claude Code remote / Remote Control renders inside a nested viewport: touch-drag scroll is eaten by the outer view, and a wide body makes `position:fixed` mis-resolve off-screen. The fix — already in the template — is: all content inside `#scroller` (`body{overflow:hidden}`), d-pad scrolls `#scroller` programmatically in both axes. **Do not remove `#scroller` or the d-pad**, even for short renders — you don't know the operator's viewport.
 - **No external dependencies.** No CDN CSS/JS, no web fonts, no `<img src=http…>`. Self-contained means it renders offline, forever. Inline any small SVG; base64 small images only if essential.
 - **Dark theme, fixed palette.** bg `#0d1117` · card/surface `#161b22` · borders `#30363d`/`#21262d` · body text `#e6edf3` · muted `#8b949e` · headings & links `#79c0ff` · title `#f0f6fc` · verdict green `#7ee787` (accent `#56d364`) / red `#f85149` / amber `#e3b341` / slate `#adbac7`. These literal values are the invariant; hoisting them into `:root` vars is a common, equally-fine variant — the colors stay constant either way. No light theme.
+
+### Remote-scroll d-pad (BETA — situational, kept by default)
+
+The template ships a fixed d-pad + `#scroller` wrapper. **Origin:** Claude Code **remote control over Android** intercepted touch-drag scroll, and a wide body made `position:fixed` mis-resolve off-screen — which could strand a render unscrollable. The fix puts all content in `#scroller` (`body{overflow:hidden}`) and scrolls it via the d-pad in both axes. **Status: beta / unverified** — the **iOS** remote app doesn't have the interception bug, so the author can't currently reproduce or test it. It's invisible on desktop and harmless, so the template keeps it by default; drop it freely if you don't need it. **PRs that verify or refine it are welcome.**
 
 ### Component → meaning map (the template's class vocabulary)
 
@@ -52,16 +55,19 @@ Also when the operator explicitly says *rich render / dashboard / defer this out
 
 ## Verify before declaring done (seeing-is-believing)
 
-Self-contained HTML can't fail to "build", but the d-pad and layout can. Assert each load-bearing token **independently** — a combined `grep -c` can pass on a render whose d-pad you broke (e.g. dropped the `<script>` but left a comment mentioning `#scroller`). Minimum gate:
+Self-contained HTML can't fail to "build", but layout can. The **always-on** check is that it's genuinely self-contained:
 ```bash
 F=~/rich-renders/<file>.html
 ls -l "$F"                                        # exists, non-trivial size
-for t in 'id="scroller"' 'id="scrollnav"' 'function scn'; do
-  grep -q "$t" "$F" && echo "ok: $t" || echo "MISSING: $t"; done
 grep -Eqi 'src="https?:|href="https?://[^"]*\.css|cdn|googleapis' "$F" \
   && echo "WARN: possible external dependency" || echo "ok: self-contained"
 ```
-For anything you're unsure of, render at **~390px width** (Playwright/headless Chrome), call `scn(1,0)` / `scn(0,1)`, and confirm `scrollLeft`/`scrollTop` advanced (smooth scroll is async — wait ~500ms) and the d-pad buttons are on-screen.
+**If you kept the d-pad** (default), confirm its three tokens survived — a combined `grep -c` can pass on a render whose d-pad you broke (e.g. dropped the `<script>` but left a comment mentioning `#scroller`), so assert each independently:
+```bash
+for t in 'id="scroller"' 'id="scrollnav"' 'function scn'; do
+  grep -q "$t" "$F" && echo "ok: $t" || echo "MISSING: $t"; done
+```
+To actually exercise the d-pad (beta), render at **~390px width** (Playwright/headless Chrome), call `scn(1,0)` / `scn(0,1)`, and confirm `scrollLeft`/`scrollTop` advanced (smooth scroll is async — wait ~500ms).
 
 ## Delivery
 
@@ -72,7 +78,7 @@ For anything you're unsure of, render at **~390px width** (Playwright/headless C
 
 | Mistake | Fix |
 |---|---|
-| Dropped the d-pad / `#scroller` "because it's short" | Always keep them — remote viewport is unknown |
+| Treating the d-pad as mandatory | It's a beta Android-remote workaround — keep by default, fine to omit; don't gate "done" on it |
 | Pulled in a CDN (Tailwind, Chart.js, a font) | Self-contained only; inline everything |
 | Buried the verdict at the bottom | Lead with a `.card` one-liner up top |
 | Pasted the full HTML into chat | Defer it — `SendUserFile` + a terse summary line |
