@@ -75,6 +75,31 @@ To actually exercise the d-pad (beta), render at **~390px width** (Playwright/he
 - **No `SendUserFile` in your toolset** (e.g. running as a subagent)? State the saved path in your final report and let the caller deliver it — don't skip the render.
 - **Publishing** (only when asked to share a link): `gh gist create FILE --public --desc "…"`, then the htmlpreview URL `https://htmlpreview.github.io/?https://gist.githubusercontent.com/<user>/<hash>/raw/<file>.html`. Gotchas: `gh gist edit` reads STDIN (`cat f | gh gist edit <id> -f <name>`), `gh gist delete` needs `--yes`. Treat a gist as a single conscious publish — delete & republish rather than edit mid-iteration. Verify `curl -sI <raw_url> | head -1` → `200` before sharing.
 
+## Session render mode (sub-capability)
+
+Render a whole **Claude Code session JSONL** into a curated rich-render dashboard — *not* a transcript dump. Ships as `session_render.py` in this skill dir.
+
+**Two layers:**
+- **Deterministic (the script):** parse the JSONL · strip system-reminders / collapse skill-bodies · **scrub secrets + PII** (creds, IPs, emails, keys, UUIDs, the session's own id) · summarise tool calls to one-liners · emit self-contained dark HTML in the canonical palette.
+- **Agentic (the `--sections` map):** a JSON list of `{title, tldr, highlights[]}`, one per real operator turn, authored by an agent that read the scrubbed turns. This is what makes it *read* like rich-render instead of "a kid who stole the design language with low-quality content."
+
+**It IS supercomment-shaped** (the load-bearing design choice): each chapter = a TL;DR glimpse + curated highlights (the operator's key quotes AS the content) up top, with the full scrubbed transcript demoted to a collapsed `<details>` fold (tool calls as one-liners). Glance the TL;DRs for the arc; expand any chapter for evidence. → see the `supercomment` skill; this is that shape applied to a session.
+
+**Robustness rules baked in (each earned by a real failure):**
+- A chapter only counts if it produced assistant work; **interrupts and unsent/aborted turns collapse into a small marker** on the next chapter — don't fabricate chapters from non-events.
+- A turn whose response was **interrupted** is treated as aborted (the JSONL is canonical over memory about what was "sent").
+- Section titles auto-renumber to display position; unmapped tail turns auto-title from their text (the live tail is always "in flight"). Author the *stable* history; let the tail auto-title.
+- **Scrub is best-effort / conservative** (literal + regex, over-redacts). A session that *discusses* secrets embeds fragments — **eyeball before sharing.** `LITERALS` + `EXTRA` are the extension points.
+
+**Usage:**
+```
+python3 session_render.py [SESSION.jsonl] -s sections.json -o ~/rich-renders/session-<date>.html
+# no path → autodetects newest JSONL under ~/.claude/projects/<cwd-encoded>/
+# see session_render.example.json for the --sections schema
+```
+
+**Pairs with `chengyu-review-old-know-new` (溫故知新) — render-then-review.** That skill's hard step is "review the old" (grep + read past-session JSONLs). Rendering the target session here *first* turns an unreadable blob into a glanceable, scrubbed arc — **same substrate (session JSONL), different consumer** (human-legible vs agent-grep). The two compose with supercomment as the output shape: **render (rich-render) → review (溫故知新) → surface (supercomment).**
+
 ## Common mistakes
 
 | Mistake | Fix |

@@ -1,0 +1,19 @@
+[
+  {
+    "title": "🎯 §1 — Short chapter title (the §N auto-renumbers to display position)",
+    "tldr": "One-line synopsis of this operator turn's beat — the glimpse a skimmer reads.",
+    "highlights": [
+      {"k": "quote", "who": "operator", "text": "the operator's key line, verbatim — surfaced as the content, not buried in the transcript"},
+      {"k": "win", "text": "the outcome / verdict reached in this chapter (green card)"},
+      {"k": "info", "text": "neutral context, methodology, or a tangent worth surfacing (blue card)"}
+    ]
+  },
+  {
+    "title": "🔧 §2 — Next chapter",
+    "tldr": "Author one entry per REAL operator turn, in order. Interrupts and unsent/aborted turns are NOT turns — the renderer collapses them into markers automatically, so don't author entries for them.",
+    "highlights": [
+      {"k": "fail", "text": "use k: fail for a blocker / negative verdict (red card)"},
+      {"k": "hard", "text": "use k: hard for a caveat / open question (amber card)"}
+    ]
+  }
+]
