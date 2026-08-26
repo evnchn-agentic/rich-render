@@ -26,10 +26,36 @@ Also when the operator explicitly says *rich render / dashboard / defer this out
 ## The recipe (don't deviate from the load-bearing parts)
 
 1. **Copy `template.html`** (in this skill dir) as the scaffold. It already contains the canonical palette, card/table/stat components, and the (beta) remote-scroll d-pad.
-2. **Replace the content** between the `CONTENT` markers, **and** the `<title>` text in `<head>` (it's the one head element you fill). Keep the `<head>` **CSS** intact (the `#scroller` wrapper + d-pad are a beta affordance — see below; keep by default, fine to drop). Add/remove `<h2>` sections, `.stat` tiles, and table rows freely — the template ships a minimal 2-stat / 2-section example, not a fixed shape; size it to the content. Use a `<details>` block to tuck a plain-language on-ramp, an evidence/diligence trail, or "for agents / the curious" depth out of the main flow (keeps it scannable for a skimmer, complete for a digger).
+2. **Run the design pass first** (next section — `frontend-design` shapes the body, `hallmark audit` gates delivery; both are default, not opt-in), then **replace the content** between the `CONTENT` markers, **and** the `<title>` text in `<head>` (it's the one head element you fill). Keep the `<head>` **CSS** intact (the `#scroller` wrapper + d-pad are a beta affordance — see below; keep by default, fine to drop). Add/remove `<h2>` sections, `.stat` tiles, and table rows freely — the template ships a minimal 2-stat / 2-section example, not a fixed shape; size it to the content. Use a `<details>` block to tuck a plain-language on-ramp, an evidence/diligence trail, or "for agents / the curious" depth out of the main flow (keeps it scannable for a skimmer, complete for a digger).
 3. **Lead with the verdict.** Put the one-sentence bottom line in a `.card` at the top, before the supporting sections. Don't bury it.
 4. **Save to `~/rich-renders/<topic>-<date>.html`** (create the directory if it doesn't exist — it's the standing home for these). Convention: lowercase-hyphenated slug, then trailing ISO date — `gh-notif-triage-2026-06-22.html`. The shield emoji in the template `<h1>` is a placeholder — swap it for a topic-fitting one or drop it.
-5. **Verify, then deliver** (see below). Inline chat reply stays a 1–3 line markdown summary + "rendered: <path>".
+5. **Audit, verify, then deliver** — `hallmark audit <file>` first, fix what it lands, then the self-contained check (see below). Inline chat reply stays a 1–3 line markdown summary + "rendered: <path>".
+
+## The design pass (default, not optional)
+
+A rich render is a **designed artifact**, not a fill-in of `template.html`. The template is the *system* — palette, components, self-containment. It is not the *design*. Two renders on two unrelated topics that share the same stat-strip → one table → `<details>` rhythm are one template filled in twice, and that is what makes them read as generated. Both passes below run on **every** render without the operator asking.
+
+### `frontend-design` — before you write the body (Step 2)
+
+Invoke it, and spend its judgement on the axes rich-render leaves free:
+
+- **Structure follows the item set.** Let the content pick the shape: a scored table, a timeline rail, a two-column before/after, a matrix, a ranked list, a severity-grouped stack. `.stats` + one table is *an* option, not the default.
+- **One signature element per render** — something that could only belong to this topic: an inline-SVG sparkline of the real numbers, a per-item severity rail, a coverage bar, a dependency chain. Everything around it stays quiet.
+- **Typographic scale.** Size, weight, tracking, and vertical rhythm inside the system font stack are yours — build hierarchy with type, not by wrapping everything in another bordered card.
+- **Copy.** Name things by the decision the reader is making, not by the pipeline that produced them. No filler.
+
+**What frontend-design does NOT get to change** — say this to it up front or the pass thrashes: the canonical dark palette, self-containment (**no web fonts** — system stack only), and `~/rich-renders/` delivery. Its instinct is to reach for a distinctive display face; deny that and spend the boldness on structure and the signature instead.
+
+### `hallmark audit` — after the body, before delivery (Step 5)
+
+Read-only: it scores the file against the anti-slop list and returns a ranked punch list. Fix what it lands, then re-check. Its cross-cutting disciplines bind here too — the four that bite a dashboard hardest:
+
+- **Honest copy — no invented numbers.** A triage render's entire value is that its counts are real. An unknown stat is `—` with a "to confirm" label, never a plausible-looking figure.
+- **Mobile at 320 / 375 / 414 / 768px.** These get read on a phone over remote control — the same audience the d-pad exists for. No *accidental* page-level horizontal overflow, no two-line clickable text, `minmax(0, 1fr)` on image-bearing tracks. Hallmark's absolute no-horizontal-scroll rule is written for landing pages — here it is scoped: a **contained** x-scroll (a wide comparison table inside `#scroller`, which the d-pad drives on purpose) is allowed when it preserves a dense comparison that collapsing would destroy. Don't crush a matrix to satisfy the letter of the gate.
+- **No re-drawn chrome, no italic headers.**
+- **Pre-emit six-axis self-critique**, stamped as an HTML comment at the top of the file.
+
+Skip either pass only when the operator says to.
 
 ## Load-bearing rules
 
@@ -78,6 +104,9 @@ To actually exercise the d-pad (beta), render at **~390px width** (Playwright/he
 
 | Mistake | Fix |
 |---|---|
+| Filled the template instead of designing the render | Both passes are default: `frontend-design` shapes the body, `hallmark audit` gates delivery |
+| Every render is a stat strip plus one table | Structure follows the item set; one signature element per render |
+| Let frontend-design pick a web font or a new palette | Palette + self-containment are invariants; spend the boldness on structure |
 | Treating the d-pad as mandatory | It's a beta Android-remote workaround — keep by default, fine to omit; don't gate "done" on it |
 | Pulled in a CDN (Tailwind, Chart.js, a font) | Self-contained only; inline everything |
 | Buried the verdict at the bottom | Lead with a `.card` one-liner up top |
