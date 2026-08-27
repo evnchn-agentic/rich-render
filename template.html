@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TITLE — verdict</title>
 <style>
-/* ── load-bearing: body=viewport, all content in #scroller (see SKILL.md "Remote d-pad") ── */
-html,body{height:100%;margin:0;overflow:hidden}
-#scroller{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:28px 18px 92px}
+/* ── natural document scroll. The #scroller wrapper + remote d-pad were REMOVED 2026-08-27
+      (the d-pad occluded content at 900px and 375px viewports; the iOS remote never had the
+      Android touch-scroll bug it worked around, so it could never be tested here). ── */
+html,body{margin:0;overflow-x:clip}
+body{padding:28px 18px 48px}
 
 /* ── canonical dark palette (GitHub-dark family). Values are the invariant; some renders
       hoist them into :root vars (common) — either is fine, the COLORS are what stay constant. ── */
@@ -43,7 +45,7 @@ details{background:#11161d;border:1px solid #30363d;border-radius:8px;padding:8p
 summary{cursor:pointer;color:#79c0ff;font-weight:600}details[open] summary{margin-bottom:.5em}
 </style>
 </head>
-<body><div id="scroller">
+<body>
 
 <!-- ════════════ CONTENT — replace everything between the markers ════════════ -->
 
@@ -88,27 +90,6 @@ summary{cursor:pointer;color:#79c0ff;font-weight:600}details[open] summary{margi
 
 <!-- ════════════ END CONTENT ════════════ -->
 
-</div><!-- /#scroller -->
 
-<!-- ════ BETA remote-scroll d-pad — workaround for the Claude-Code-remote-over-ANDROID scroll-interception bug (iOS remote unaffected; currently unverified — PRs welcome). Harmless on desktop; kept by default. ════ -->
-<div id="scrollnav">
-<button class="u" onclick="scn(0,-1)" title="up">▲</button>
-<button class="l" onclick="scn(-1,0)" title="left">◀</button>
-<button class="r" onclick="scn(1,0)" title="right">▶</button>
-<button class="d" onclick="scn(0,1)" title="down">▼</button>
-</div>
-<style>
-#scrollnav{position:fixed;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:5px;z-index:99999}
-#scrollnav .u{grid-area:1/2}#scrollnav .l{grid-area:2/1}#scrollnav .r{grid-area:2/3}#scrollnav .d{grid-area:3/2}
-#scrollnav button{width:46px;height:46px;border-radius:50%;border:1px solid #2f3b4d;background:rgba(28,35,48,.94);
-color:#e6edf3;font:18px/1 system-ui;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
-#scrollnav button:active{background:#2f3b4d}
-@media(min-width:900px){#scrollnav{opacity:.55}#scrollnav:hover{opacity:1}}
-</style>
-<script>
-function scn(dx,dy){var s=document.getElementById('scroller')||document.scrollingElement||document.documentElement||document.body;
-var ax=(s.clientWidth||320)*0.8*dx, ay=(s.clientHeight||600)*0.82*dy;
-try{s.scrollBy({left:ax,top:ay,behavior:'smooth'});}catch(e){s.scrollLeft+=ax;s.scrollTop+=ay;}}
-</script>
 </body>
 </html>
