@@ -23,17 +23,17 @@ remote-safe scroll affordance.
 - `SKILL.md` — the skill: when to use, the recipe, the fixed palette, the component
   vocabulary, the verify gate, and delivery.
 - `template.html` — the canonical scaffold. Copy it, replace the content between the
-  markers, keep the CSS and the scroll affordance. Renders offline, no dependencies.
+  markers, keep the CSS. Renders offline, no dependencies.
 
-## The remote-scroll d-pad (beta)
+## Removed: the remote-scroll d-pad (2026-08-27)
 
-The template ships a fixed **d-pad** + `#scroller` wrapper. It works around a bug where
-Claude Code **remote control over Android** intercepted touch-drag scroll (and a wide body
-could push a `position:fixed` element off-screen), which could strand a render unscrollable.
-It's **beta / unverified** — the iOS remote app doesn't have the interception bug, so it
-can't currently be reproduced or tested here. It's invisible on desktop and harmless, so
-the template keeps it by default; drop it if you don't need it. **PRs that verify or refine
-it are welcome.**
+Earlier versions shipped a fixed d-pad plus a `#scroller` wrapper (`body{overflow:hidden}`),
+working around a bug where Claude Code **remote control over Android** intercepted touch-drag
+scroll. Both are gone. A collision sweep found the fixed d-pad occluding real content at 900px
+and 375px viewports — it reserved vertical space for itself but nothing horizontal — and the
+iOS remote never had the interception bug. The template now uses natural document scroll with
+`overflow-x: clip`. Renders produced before this date still carry the d-pad; they are left as
+they are.
 
 ## Install (Claude Code)
 
